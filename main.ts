@@ -33,12 +33,14 @@ function loadPosts(dir: string): PostRef[] {
     if (!match) throw new Error(`posts[${index}] is not an x.com status link`);
     const handle = match[1].toLowerCase();
     const id = match[2].replace(/^0+(?=\d)/, "");
+    if (id.length < 10) throw new Error(`posts[${index}] id ${id} is too short to be a current status`);
     if (handle === HOUSE_HANDLE) throw new Error("@makefunai cannot enter its own pool");
     if (account === "") account = handle;
     if (handle !== account) throw new Error(`posts mix @${account} and @${handle}`);
     if (seen.has(id)) throw new Error(`status ${id} is listed twice`);
     seen.add(id);
-    refs.push({ handle, id, url: item.trim() });
+    // Normalise: canonical lower-case handle, no trailing slash, no leading zeros.
+    refs.push({ handle, id, url: `https://x.com/${handle}/status/${id}` });
   });
   return refs;
 }
